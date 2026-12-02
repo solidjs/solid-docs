@@ -290,6 +290,7 @@ Add a mug, refresh, and the mug is still in the cart.
 Neither the `onSettled` callback nor the effect function runs during server rendering.
 The server renders an empty cart, and the browser fills the draft in after hydration.
 For a check the body itself has to make, [`isServer`](/reference/solid-web/rendering-ssr/is-server) from `@solidjs/web` is a build-time constant, `true` in the server build and `false` in the browser build.
+Use it to choose a value, not to return before the primitive creates its signals and effects, which must exist on both sides for hydration ids to match.
 The [SSR-safe code](/guides/ssr-safe-code) guide covers the cases where the two sides render different first frames.
 
 ## Run outside a component
@@ -369,7 +370,8 @@ Pass `() => props.breakpoint`, and return the accessor.
 ### The primitive works in the browser and crashes the server render
 
 Setup that touches `window`, `matchMedia`, or `localStorage` is in the body of the primitive.
-Move it into an `onSettled` callback or an effect function, neither of which runs on the server, or guard it with `isServer`.
+Move it into an `onSettled` callback or an effect function, neither of which runs on the server.
+Do not return early on `isServer` before the primitive creates its effects: that shifts the hydration ids of everything rendered after it, as [Primitives that return early on the server](/guides/ssr-safe-code#primitives-that-return-early-on-the-server) shows.
 The [SSR-safe code](/guides/ssr-safe-code) guide has the full checklist.
 
 ## Recap

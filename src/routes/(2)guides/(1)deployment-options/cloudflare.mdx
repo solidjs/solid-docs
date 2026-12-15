@@ -30,12 +30,12 @@ For full-stack SolidStart v2 apps, see [SolidStart deployment plugins](/solid-st
 
 ### Using the Cloudflare CLI (`cf`)
 
-The [`cf` CLI](https://developers.cloudflare.com/cf/) automatically configures existing Solid and SolidStart projects for Cloudflare Workers (requires Node.js 22.18 or later).
+The [`cf` CLI](https://developers.cloudflare.com/cf/) can deploy a static Solid app directly. Use the latest patch of a supported Node.js LTS release.
 
 1. Install the `cf` CLI globally using your package manager of choice:
 
 ```package-install-global
-cf
+cf@latest
 ```
 
 2. Sign in to your Cloudflare account:
@@ -44,29 +44,22 @@ cf
 cf auth login
 ```
 
-3. Run `cf init .` in your project directory to detect your project settings and generate [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) along with a `deploy` script:
-
-```bash frame="none"
-cf init .
-```
-
-4. Build your Solid app and deploy it to Workers:
+3. Build your Solid app and deploy its `dist` directory to Workers:
 
 ```package-run
 build
 ```
 
 ```bash frame="none"
-cf deploy
+cf deploy ./dist
 ```
 
-After building, you can preview your Solid SPA locally with `cf dev`.
-If you want to deploy a built `dist` directory without creating a configuration file, run `cf deploy ./dist` directly after building.
+To preview the built site locally, run `npx vite preview`.
 For SolidStart v2 apps, `cf init .` configures the Cloudflare Vite plugin automatically, so `cf dev` and `cf deploy` handle development and builds without a separate build step.
 
 #### Client-side routing (SPA)
 
-If your Solid app uses client-side routing (such as [`@solidjs/router`](/solid-router)), add `assets.notFoundHandling` to the generated `cloudflare.config.ts` so unmatched routes serve `index.html`.
+If your Solid app uses client-side routing (such as [`@solidjs/router`](/solid-router)), install `cf` as a dev dependency (`npm install --save-dev cf@latest`) and create [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) in your project root. Set `worker.assets.notFoundHandling` so unmatched routes serve `index.html`.
 Ensure `"type": "module"` is set in your `package.json`.
 
 ```ts title="cloudflare.config.ts"
@@ -75,7 +68,7 @@ import { defineConfig } from "cf/config";
 export default defineConfig({
 	worker: {
 		name: "my-solid-app",
-		compatibilityDate: "2026-11-27",
+		compatibilityDate: "2026-12-08",
 		assets: {
 			notFoundHandling: "single-page-application",
 		},
@@ -83,7 +76,7 @@ export default defineConfig({
 });
 ```
 
-Once deployment completes, `cf` prints the live URL for your Worker (formatted as `worker-name.subdomain.workers.dev`).
+Set `name` to your Worker name and deploy with `cf deploy ./dist`. Once deployment completes, `cf` prints the live URL for your Worker (formatted as `worker-name.subdomain.workers.dev`).
 
 ### Using Workers Builds (Git integration)
 
@@ -98,7 +91,7 @@ You can deploy automatically on every push using [Cloudflare Workers Builds](htt
 4. Configure your build settings:
 
 - Set the **Build command** to `npm run build` (or your package manager's build command).
-- Set the **Deploy command** to `npx cf deploy` if your repository includes `cloudflare.config.ts`, or `npx cf deploy ./dist` to deploy the static `dist` directory without a configuration file.
+- For a static app, set the **Deploy command** to `npx --yes cf@latest deploy ./dist` (or `npx cf deploy ./dist` with `cf` installed locally). For SolidStart v2, commit the changes from `cf init .` and use `npx cf deploy` instead, leaving the **Build command** blank.
 
 5. Select **Save and Deploy**.
    Once the build finishes, your Solid app will be live on a `*.workers.dev` URL.

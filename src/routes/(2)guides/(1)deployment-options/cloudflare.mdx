@@ -4,25 +4,106 @@ category: Guides / Deployment
 order: 2
 mainNavExclude: true
 use_cases: >-
-  static site hosting, jamstack deployment, edge deployment, cdn hosting, web
-  publishing
+  static site hosting, full-stack deployment, workers deployment, jamstack
+  deployment, edge deployment, cdn hosting, web publishing
 tags:
   - cloudflare
+  - workers
   - pages
   - deployment
+  - cf
   - wrangler
   - hosting
   - jamstack
 version: "1.0"
 description: >-
-  Deploy Solid apps to Cloudflare Pages for fast, global edge hosting with
-  built-in CDN and simple Git integration setup.
+  Deploy Solid apps to Cloudflare Workers or Cloudflare Pages for global edge
+  hosting with CLI automation and Git integration.
 ---
+
+You can deploy Solid applications to [Cloudflare Workers](https://developers.cloudflare.com/workers/) (with [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)) or [Cloudflare Pages](https://pages.cloudflare.com/).
+
+## Cloudflare Workers
+
+[Cloudflare Workers](https://developers.cloudflare.com/workers/) hosts static sites and full-stack applications on Cloudflare's global network with optional serverless functions and platform bindings.
+For full-stack SolidStart v2 apps, see [SolidStart deployment plugins](/solid-start/v2/guides/deployment-plugins#cloudflare) and the [Cloudflare Workers Solid guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/more-web-frameworks/solid/).
+
+### Using the Cloudflare CLI (`cf`)
+
+The [`cf` CLI](https://developers.cloudflare.com/cf/) can deploy a static Solid app directly. Use the latest patch of a supported Node.js LTS release.
+
+1. Install the `cf` CLI globally using your package manager of choice:
+
+```package-install-global
+cf@latest
+```
+
+2. Sign in to your Cloudflare account:
+
+```bash frame="none"
+cf auth login
+```
+
+3. Build your Solid app and deploy its `dist` directory to Workers:
+
+```package-run
+build
+```
+
+```bash frame="none"
+cf deploy ./dist
+```
+
+To preview the built site locally, run `npx vite preview`.
+For SolidStart v2 apps, `cf init .` configures the Cloudflare Vite plugin automatically, so `cf dev` and `cf deploy` handle development and builds without a separate build step.
+
+#### Client-side routing (SPA)
+
+If your Solid app uses client-side routing (such as [`@solidjs/router`](/solid-router)), install `cf` as a dev dependency (`npm install --save-dev cf@latest`) and create [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) in your project root. Set `worker.assets.notFoundHandling` so unmatched routes serve `index.html`.
+Ensure `"type": "module"` is set in your `package.json`.
+
+```ts title="cloudflare.config.ts"
+import { defineConfig } from "cf/config";
+
+export default defineConfig({
+	worker: {
+		name: "my-solid-app",
+		compatibilityDate: "2026-12-08",
+		assets: {
+			notFoundHandling: "single-page-application",
+		},
+	},
+});
+```
+
+Set `name` to your Worker name and deploy with `cf deploy ./dist`. Once deployment completes, `cf` prints the live URL for your Worker (formatted as `worker-name.subdomain.workers.dev`).
+
+### Using Workers Builds (Git integration)
+
+You can deploy automatically on every push using [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/):
+
+1. Navigate to the [Cloudflare dashboard](https://dash.cloudflare.com/login) and log in or sign up.
+
+2. Go to **Workers & Pages** in the sidebar, select **Create application**, and choose **GitHub** or **GitLab**.
+
+3. Select the repository that contains your Solid project.
+
+4. Configure your build settings:
+
+- Set the **Build command** to `npm run build` (or your package manager's build command).
+- For a static app, set the **Deploy command** to `npx --yes cf@latest deploy ./dist` (or `npx cf deploy ./dist` with `cf` installed locally). For SolidStart v2, commit the changes from `cf init .` and use `npx cf deploy` instead, leaving the **Build command** blank.
+
+5. Select **Save and Deploy**.
+   Once the build finishes, your Solid app will be live on a `*.workers.dev` URL.
+
+For CI/CD pipelines such as GitHub Actions, see [Use `cf` in CI](https://developers.cloudflare.com/cf/ci/).
+
+## Cloudflare Pages
 
 [Cloudflare Pages](https://pages.cloudflare.com/) is a JAMstack platform for frontend developers, where JAMstack stands for JavaScript, APIs, and Markup.
 For additional details and features, you can [visit the Cloudflare website](https://pages.cloudflare.com/).
 
-## Using the Cloudflare's web interface
+### Using the Cloudflare's web interface
 
 1. Navigate to the [Cloudflare login page](https://dash.cloudflare.com/login) and log in or sign up.
 
@@ -64,7 +145,7 @@ For additional details and features, you can [visit the Cloudflare website](http
 5. Once you've configured the settings, click "Save and Deploy."
    In a few minutes, your Solid project will be live on Cloudflare Pages, accessible via a URL formatted as `project_name.pages.dev`.
 
-## Using the Wrangler CLI
+### Using the Wrangler CLI
 
 Wrangler is a command-line tool for building Cloudflare Workers.
 Here are the steps to deploy your Solid project using Wrangler.

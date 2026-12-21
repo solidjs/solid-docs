@@ -66,13 +66,16 @@ No SolidStart-specific adapter is required. Netlify detects SolidStart and can s
 
 ## Cloudflare
 
-The [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/) runs the server build in the Workers runtime during development and prepares it for deployment to Cloudflare.
+The [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/) runs the server build in the Workers runtime during development and prepares it for deployment to Cloudflare Workers.
 
-```package-install-dev
-@cloudflare/vite-plugin wrangler
+To configure a SolidStart v2 project automatically, install your project dependencies first. Then, in your project directory, install the [`cf` CLI](https://developers.cloudflare.com/cf/) and initialize the project:
+
+```bash frame="none"
+npm install --global cf@latest
+cf init .
 ```
 
-Map the Worker to SolidStart's `ssr` environment:
+`cf init .` detects SolidStart, installs `cf` and `@cloudflare/vite-plugin`, adds `cloudflare()` to `vite.config.ts`, and creates [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) pointing to `@solidjs/start/server/entry`:
 
 ```tsx title="vite.config.ts"
 import { cloudflare } from "@cloudflare/vite-plugin";
@@ -80,8 +83,9 @@ import { defineConfig } from "vite";
 import { solidStart } from "@solidjs/start/config";
 
 export default defineConfig({
-	plugins: [cloudflare({ viteEnvironment: { name: "ssr" } }), solidStart()],
+	plugins: [solidStart(), cloudflare()],
 });
 ```
 
-The `viteEnvironment` option merges the Workers runtime configuration with SolidStart's server environment. Follow the Cloudflare guide to add a Wrangler configuration and any platform bindings.
+Run `cf dev` to develop locally in the Workers runtime. Sign in with `cf auth login`, then run `cf deploy` to build and deploy.
+See the [Cloudflare Workers Solid guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/more-web-frameworks/solid/) and the [`cloudflare.config.ts` reference](https://developers.cloudflare.com/cf/projects/cloudflare-config/) to configure platform bindings.

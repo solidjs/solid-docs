@@ -24,7 +24,7 @@ import {
 	type LessonFiles,
 } from "../../tutorials";
 
-const Repl = clientOnly(() => import("../../tutorials/repl"));
+const Repl = clientOnly(() => import("../../tutorials/repl"), { lazy: true });
 
 // "Section/Lesson" entries, grouped for the lesson menu.
 const sections = Object.entries(

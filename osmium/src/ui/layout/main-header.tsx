@@ -10,8 +10,11 @@ import { LanguageSelector } from "./language-selector";
 import { useProject, useRouteConfig } from "../../utils";
 import { useOsmiumThemeState } from "../../context";
 
-const ClientSearch = clientOnly(() =>
-	import("../search").then((m) => ({ default: m.Search }))
+// Loading on first render, not on import: a chunk that arrives before the page
+// hydrates makes Solid discard the server HTML and render the layout again.
+const ClientSearch = clientOnly(
+	() => import("../search").then((m) => ({ default: m.Search })),
+	{ lazy: true }
 );
 
 interface NavLinkProps extends ComponentProps<"a"> {

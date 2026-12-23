@@ -147,20 +147,24 @@ export const EraserLink = (
 };
 export const ssr = (props: ParentProps) => <>{props.children}</>;
 export const spa = () => <></>;
-export const h1 = (props: ParentProps) => (
+// Props are named instead of spread, so Solid compiles each element to a
+// template and solid-optimizer can inline it. These are the props Markdown sets.
+type HeadingProps = ParentProps<{ id?: string }>;
+
+export const h1 = (props: HeadingProps) => (
 	<h1
-		{...props}
+		id={props.id}
 		class="prose-headings:scroll-mt-28 prose-headings:font-normal lg:prose-headings:scroll-mt-34"
 	>
 		{props.children}
 	</h1>
 );
-export const h2 = (props: ParentProps) => {
+export const h2 = (props: HeadingProps) => {
 	return (
 		<>
 			<hr class="dark:prose-hr:border-slate-800 my-8 border-slate-400" />
 			<h2
-				{...props}
+				id={props.id}
 				class="prose-headings:scroll-mt-28 prose-headings:font-normal lg:prose-headings:scroll-mt-34"
 			>
 				{props.children}
@@ -168,39 +172,39 @@ export const h2 = (props: ParentProps) => {
 		</>
 	);
 };
-export const h3 = (props: ParentProps) => {
+export const h3 = (props: HeadingProps) => {
 	return (
 		<h3
-			{...props}
+			id={props.id}
 			class="prose-headings:scroll-mt-28 prose-headings:font-normal lg:prose-headings:scroll-mt-34"
 		>
 			{props.children}
 		</h3>
 	);
 };
-export const h4 = (props: ParentProps) => {
+export const h4 = (props: HeadingProps) => {
 	return (
 		<h4
-			{...props}
+			id={props.id}
 			class="prose-headings:scroll-mt-28 prose-headings:font-normal lg:prose-headings:scroll-mt-34"
 		>
 			{props.children}
 		</h4>
 	);
 };
-export const h5 = (props: ParentProps) => {
+export const h5 = (props: HeadingProps) => {
 	return (
 		<h5
-			{...props}
+			id={props.id}
 			class="prose-headings:scroll-mt-28 prose-headings:font-normal lg:prose-headings:scroll-mt-34"
 		>
 			{props.children}
 		</h5>
 	);
 };
-export const h6 = (props: ParentProps) => (
+export const h6 = (props: HeadingProps) => (
 	<h6
-		{...props}
+		id={props.id}
 		class="prose-headings:scroll-mt-28 prose-headings:font-normal lg:prose-headings:scroll-mt-34"
 	>
 		{props.children}
@@ -208,40 +212,37 @@ export const h6 = (props: ParentProps) => (
 );
 // A link wrapping inline code is outlined around the code; any other link gets
 // the underline style. `:has()` decides, so SSR and hydration agree.
-export const a = (props: ParentProps & { href: string }) => (
+export const a = (
+	props: ParentProps<{ href?: string; "data-auto-heading"?: string }>
+) => (
 	<a
 		class="not-has-[>code]:text-brand-text not-has-[>code]:hover:text-brand-strong [&>code]:border-brand [&>code]:text-brand-text hover:[&>code]:bg-brand-subtle no-underline not-has-[>code]:font-medium not-has-[>code]:underline not-has-[>code]:decoration-1 not-has-[>code]:underline-offset-[0.18em]"
-		{...props}
-	/>
-);
-export const p = (props: ParentProps) => (
-	<p {...props} class="my-4">
+		href={props.href}
+		data-auto-heading={props["data-auto-heading"]}
+	>
 		{props.children}
-	</p>
+	</a>
 );
+export const p = (props: ParentProps) => <p class="my-4">{props.children}</p>;
 export const li = (props: ParentProps) => (
-	<li {...props} class="mb-2 marker:text-slate-600 dark:marker:text-slate-300">
+	<li class="mb-2 marker:text-slate-600 dark:marker:text-slate-300">
 		{props.children}
 	</li>
 );
 export const ul = (props: ParentProps) => (
-	<ul {...props} class="mb-2 list-disc pl-6">
-		{props.children}
-	</ul>
+	<ul class="mb-2 list-disc pl-6">{props.children}</ul>
 );
 export const ol = (props: ParentProps) => (
-	<ol {...props} class="mb-2 list-decimal pl-8">
-		{props.children}
-	</ol>
+	<ol class="mb-2 list-decimal pl-8">{props.children}</ol>
 );
 export const nav = (props: ParentProps) => (
 	<nav {...props}>{props.children}</nav>
 );
 
-export const pre = (props: ParentProps) => {
+export const pre = (props: ParentProps<{ "data-language"?: string }>) => {
 	return (
 		<pre
-			{...props}
+			data-language={props["data-language"]}
 			class="custom-scrollbar [&>code]:bg-white [&>code]:p-0 [&>code]:text-sm [&>code]:leading-normal dark:[&>code]:bg-slate-950!"
 		>
 			{props.children}
@@ -250,22 +251,12 @@ export const pre = (props: ParentProps) => {
 };
 export const code = (props: ParentProps) => {
 	return (
-		<code
-			class="not-prose border-code-border bg-code-bg text-code-text inline-flex rounded-sm border px-1.5 py-0.5 font-mono! text-[0.85em] leading-snug font-normal"
-			{...props}
-		>
+		<code class="not-prose border-code-border bg-code-bg text-code-text inline-flex rounded-sm border px-1.5 py-0.5 font-mono! text-[0.85em] leading-snug font-normal">
 			{props.children}
 		</code>
 	);
 };
-export const table = (props: ParentProps) => <table>{props.children}</table>;
-export const th = (props: ParentProps) => <th>{props.children}</th>;
-export const thead = (props: ParentProps) => <thead>{props.children}</thead>;
-export const td = (props: ParentProps) => <td>{props.children}</td>;
-export const tr = (props: ParentProps) => <tr>{props.children}</tr>;
-export const hr = (props: ParentProps) => {
-	return <hr {...props} class="dark:prose-hr:border-slate-900" />;
-};
+export const hr = () => <hr class="dark:prose-hr:border-slate-900" />;
 export const response = (props: ParentProps) => {
 	return <span>{props.children}</span>;
 };

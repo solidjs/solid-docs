@@ -28,7 +28,9 @@ export { DeepDive } from "./ui/deep-dive";
 export { QuickLinks } from "./ui/quick-links";
 export { ImageLink } from "./ui/image-link";
 
-const EraserLinkImpl = clientOnly(() => import("./ui/eraser-link"));
+const EraserLinkImpl = clientOnly(() => import("./ui/eraser-link"), {
+	lazy: true,
+});
 
 type CalloutType =
 	"note" | "tip" | "advanced" | "caution" | "danger" | "pitfall";

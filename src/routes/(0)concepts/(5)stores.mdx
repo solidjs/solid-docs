@@ -204,6 +204,29 @@ const App = () => {
 }
 ```
 
+### Tracking a whole store object
+
+Reading individual properties only subscribes the current tracking scope to those properties. If an effect should instead rerun whenever any direct property of a store object is added, removed, or changed, read the `$TRACK` symbol exported from `solid-js` on that object:
+
+```jsx
+import { $TRACK, createEffect } from "solid-js";
+import { createStore } from "solid-js/store";
+
+const [store, setStore] = createStore({
+	userCount: 3,
+	users: ["felix909", "tracy634", "johny123"],
+});
+
+createEffect(() => {
+	store[$TRACK];
+	console.log("A top-level store property changed");
+});
+```
+
+The same approach works with an object returned by `createMutable`, since both proxies recognise `$TRACK`.
+
+`$TRACK` only tracks the object it is read on. Reading `store[$TRACK]` does not subscribe to changes inside nested objects or arrays, so read `$TRACK` on each nested object or array whose direct properties the effect depends on. Prefer reading specific properties where possible, as whole-object tracking reruns the effect for changes it may not use.
+
 ## Modifying store values
 
 Updating values within a store is best accomplished using a setter provided by the `createStore` initialization.
